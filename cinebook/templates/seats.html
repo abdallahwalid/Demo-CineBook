@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Choose seats{% endblock %}
+{% block head %}<script defer src="{{ url_for('static', filename='seats.js') }}"></script>{% endblock %}
+{% block content %}
+<a href="{{ url_for('web.movie_detail', movie_id=screening.movie_id) }}">← Other screenings</a>
+<h1>Choose seats</h1>
+<p>{{ screening.title }} · {{ showtime(screening.start_instant) }} · {{ screening.display_name }}</p>
+{% if message %}<p class="notice" role="alert">{{ message }}</p>{% endif %}
+{% if sold_out %}
+<p class="notice">Sold out. Choose another screening to continue.</p>
+{% else %}
+<form class="panel" method="post" action="/screenings/{{ screening.id }}/review" data-seat-form>
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <fieldset>
+    <legend>Seats</legend>
+    <p class="screen-label">Screen</p>
+    <div class="seat-grid">
+      {% for seat in seats %}
+      {% set label = seat.row_label ~ seat.seat_number %}
+      {% if seat.booked %}
+      <span class="seat booked"><span class="sr-only">{{ label }} booked</span><span aria-hidden="true">{{ label }} ×</span></span>
+      {% else %}
+      <label class="seat"><input type="checkbox" name="seat_id" value="{{ seat.id }}" aria-label="{{ label }}"><span>{{ label }}</span></label>
+      {% endif %}
+      {% endfor %}
+    </div>
+  </fieldset>
+  <div class="actions"><button type="submit">Review seats</button><output data-seat-count role="status"></output></div>
+</form>
+{% endif %}
+{% endblock %}

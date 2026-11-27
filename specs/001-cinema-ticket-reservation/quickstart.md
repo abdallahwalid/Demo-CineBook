@@ -1,7 +1,6 @@
 # Quickstart — Local Demo and Verification
 
-These commands are the planned interfaces for the implementation. Run them
-from the repository root once the application and dependency lock are present.
+Run these commands from the repository root.
 
 ## Setup
 
@@ -43,6 +42,10 @@ IDs. The suite covers:
 | Lost success response | Discard the successful response, restart using the same instance, advance the test clock past the screening start, and retry from the original guest session. Expect the original reference and no extra tickets. FR-008, FR-010 |
 | Retry versus new attempt | A temporary failure permits retry with the original token. Changing the screening or seat set requires a new review and token. Another guest session cannot reuse the original token. FR-007, FR-009, FR-010 |
 
+**Automated results** — 15 tests passed, including all 20
+partial-overlap trials, disjoint bookings, duplicate submissions, forced
+rollback, replay after restart and showtime, and same-instance reseeding.
+
 ## Browser demonstration
 
 1. With external services unavailable, browse a sample movie, select a screening,
@@ -69,3 +72,35 @@ IDs. The suite covers:
    available seat sets. Measure catalog-to-confirmation time and record whether
    each completed on the first attempt without help. Pass when at least nine
    participants each finish within three minutes. (SC-001)
+
+### Loopback HTTP verification
+
+A live loopback HTTP run confirmed the catalog-to-receipt flow and booked-seat
+visibility using native form submissions.
+
+### Independent browser observations — 2026-11-27
+
+- The catalog displayed three movies. The Quiet Orbit displayed two screenings.
+- Selecting A1, selecting A2, then deselecting A2 changed the live count from
+  0 to 1 to 2 to 1.
+- Reservation review and confirmation showed the correct screening, auditorium,
+  and seat. Confirmation displayed the booking reference.
+- A1 became unavailable for the booked screening and remained available for
+  another screening.
+- At 375 CSS pixels, no horizontal overflow was observed on the catalog,
+  seating, or review pages. The catalog displayed correctly at 1575 CSS pixels.
+- Tab, Shift+Tab, Space, and Enter worked for the tested seat selection and
+  confirmation interactions.
+
+### Pending acceptance criteria
+
+- Complete the exact 360 and 1280 CSS pixel checks and the full keyboard-only
+  booking flow. Verify seat labels, states, errors, and confirmation with a
+  screen reader. (FR-011, SC-004)
+- Complete the booking flow in a browser with JavaScript disabled, including
+  the exact review count and the option to change seats. (FR-005, FR-007)
+- Verify the browser demo with external services unavailable and repeat the
+  restart and same-instance reseeding checks in a browser. (FR-008, FR-012, SC-003)
+- Run the ten-participant first-use usability study. (SC-001)
+
+T024 remains unchecked.

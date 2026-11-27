@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Review reservation{% endblock %}
+{% block content %}
+<h1>Review reservation</h1>
+<section class="panel summary">
+  {% include "summary.html" %}
+  <form method="post" action="{{ url_for('web.confirm') }}" class="actions">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="attempt" value="{{ attempt }}">
+    <button type="submit">Confirm reservation</button>
+    <a href="{{ url_for('web.choose_seats', screening_id=screening.id) }}">Change seats</a>
+  </form>
+</section>
+{% endblock %}

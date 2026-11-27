@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ movie.title }}{% endblock %}
+{% block content %}
+<a href="/">← All movies</a>
+<h1>{{ movie.title }}</h1>
+<p>{{ movie.synopsis }}</p>
+<h2>Screenings</h2>
+{% if screenings %}
+<div class="stack">
+  {% for screening in screenings %}
+  <div class="panel screening">
+    <div><strong>{{ showtime(screening.start_instant) }}</strong><br>{{ screening.display_name }}</div>
+    <a class="button" href="/screenings/{{ screening.id }}/seats">Choose seats <span class="sr-only">for {{ showtime(screening.start_instant) }}</span></a>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<p>No upcoming screenings for this movie.</p>
+{% endif %}
+{% endblock %}

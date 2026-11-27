@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Reservation confirmed{% endblock %}
+{% block content %}
+<h1>Reservation confirmed</h1>
+<section class="panel summary">
+  <p>Booking reference <strong class="reference">{{ reference }}</strong></p>
+  {% include "summary.html" %}
+</section>
+<p><a href="/">Browse more movies</a></p>
+{% endblock %}
