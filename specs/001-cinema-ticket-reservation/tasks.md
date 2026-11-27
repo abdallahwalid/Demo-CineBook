@@ -98,3 +98,10 @@ The phases integrate sequentially because they share `cinebook/routes.py` and th
 ## Implementation Strategy
 
 Deliver US1 first as a browsable catalog and showtime milestone, then add US2's seat selection and US3's durable booking. The minimum end-to-end reservation demo includes all three stories. Use the quickstart for local acceptance and keep FR and SC IDs in verification evidence.
+
+## Phase 7: Convergence
+
+- [ ] T025 CRITICAL: Provide accessible recovery guidance for expired or invalid form sessions and unavailable booking receipts in `cinebook/__init__.py`, `cinebook/routes.py`, and `cinebook/templates/error.html`. Preserve HTTP 403/404 and avoid revealing whether a receipt belongs to another guest. Add regression coverage in `tests/test_booking_routes.py` per Constitution V, FR-011, and T021 (partial)
+- [ ] T026 Verify the full browser flow at exactly 360 and 1280 CSS pixels and with keyboard alone. Check seat labels, states, errors, count announcements, and confirmation with a screen reader. With JavaScript disabled, verify the exact review count, editing seats, switching screenings, and confirmation. Record evidence in `specs/001-cinema-ticket-reservation/quickstart.md` per FR-005, FR-007, FR-011, SC-004, and T024 (partial)
+- [ ] T027 Complete a browser booking with external services unavailable. Using the same instance, verify restart and reseeding preserve the original guest's receipt and the fresh session's booked-seat view. Record evidence in `specs/001-cinema-ticket-reservation/quickstart.md` per FR-008, FR-012, SC-003, and T024 (partial)
+- [ ] T028 Run the first-use study with ten participants and record unaided first-attempt outcomes and completion times in `specs/001-cinema-ticket-reservation/quickstart.md`. Compare the results with the nine-of-ten, three-minute threshold per SC-001 and T024 (missing)
