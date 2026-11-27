@@ -42,9 +42,18 @@ IDs. The suite covers:
 | Lost success response | Discard the successful response, restart using the same instance, advance the test clock past the screening start, and retry from the original guest session. Expect the original reference and no extra tickets. FR-008, FR-010 |
 | Retry versus new attempt | A temporary failure permits retry with the original token. Changing the screening or seat set requires a new review and token. Another guest session cannot reuse the original token. FR-007, FR-009, FR-010 |
 
-**Automated results** — 15 tests passed, including all 20
+**Automated results** — 17 tests passed, including all 20
 partial-overlap trials, disjoint bookings, duplicate submissions, forced
 rollback, replay after restart and showtime, and same-instance reseeding.
+Two recovery regressions check that rejected or expired form sessions return
+403 with a recovery link and do not create a reservation, and that unavailable
+and other guests' receipts return identical 404 pages without leaking the
+booking reference. The original guest can still open the receipt.
+
+With network sockets disabled, three Flask test-client scenarios also passed.
+They covered reviewing and confirming a changed selection using native form
+submissions, preserving the receipt and booked seats after a new app instance,
+and preserving the same booking after reseeding. These were in-process checks.
 
 ## Browser demonstration
 
@@ -94,6 +103,9 @@ visibility using native form submissions.
 
 ### Pending acceptance criteria
 
+The browser host was unavailable during the convergence implementation pass,
+so that pass added automated evidence only.
+
 - Complete the exact 360 and 1280 CSS pixel checks and the full keyboard-only
   booking flow. Verify seat labels, states, errors, and confirmation with a
   screen reader. (FR-011, SC-004)
@@ -103,4 +115,4 @@ visibility using native form submissions.
   restart and same-instance reseeding checks in a browser. (FR-008, FR-012, SC-003)
 - Run the ten-participant first-use usability study. (SC-001)
 
-T024 remains unchecked.
+T024 and convergence tasks T026–T028 remain unchecked.

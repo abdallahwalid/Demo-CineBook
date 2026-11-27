@@ -5,7 +5,7 @@ from tempfile import NamedTemporaryFile
 from time import time
 from zoneinfo import ZoneInfo
 
-from flask import Flask, abort, request, session
+from flask import Flask, render_template, request, session, url_for
 
 from .db import close_db
 
@@ -45,7 +45,13 @@ def create_app(config=None):
             expected = session.get("csrf")
             provided = request.form.get("csrf", "")
             if not expected or not provided.isascii() or not compare_digest(expected, provided):
-                abort(403)
+                return render_template(
+                    "error.html",
+                    heading="Booking form unavailable",
+                    message="This booking form could not be verified. Return to the movie catalog and start a new booking.",
+                    back=url_for("web.catalog"),
+                    back_label="Browse movies",
+                ), 403
 
     @app.context_processor
     def forms():

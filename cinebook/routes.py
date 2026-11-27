@@ -132,7 +132,13 @@ def receipt(reference):
         (reference, session.get("guest")),
     ).fetchone()
     if reservation is None:
-        abort(404)
+        return render_template(
+            "error.html",
+            heading="Receipt unavailable",
+            message="Open the receipt in the browser session used to book, or return to the movie catalog.",
+            back=url_for("web.catalog"),
+            back_label="Browse movies",
+        ), 404
     seats = db.execute(
         """SELECT seat.row_label, seat.seat_number FROM ticket JOIN seat ON seat.id = ticket.seat_id
            WHERE reservation_id = ? ORDER BY seat.row_label, seat.seat_number""",
