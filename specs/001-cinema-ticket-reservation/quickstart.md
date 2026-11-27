@@ -35,10 +35,13 @@ IDs. The suite covers:
 | --- | --- |
 | Catalog, schedule, seat selection and review | Correct data, empty and sold-out states, selection changes, and matching review summary. FR-001–007 |
 | Successful booking and new app instance | Reference and tickets persist, and only seats at that screening become unavailable. FR-004, FR-008 |
-| Invalid selections and screening time boundary | Empty, repeated, foreign or stale seat IDs and screenings at or past their start fail without booking any seats. FR-009 |
+| Invalid selections and screening time boundary | Empty, repeated, or out-of-screening selections book zero seats and link back to seat selection for a known screening. A new attempt at or after showtime links to remaining screenings. Stale availability identifies conflicting seats and shows fresh availability. FR-009 |
 | Failure after some inserts | No reservation or tickets remain after rollback. A later valid retry succeeds. FR-009 |
 | 20 concurrent trials with distinct overlapping sets, such as A1/A2 and A2/A3 | Exactly one reservation and two tickets per trial. The shared seat has one owner, the losing guest sees fresh availability, and their exclusive seat stays free. FR-008, FR-009, SC-002 |
-| Replay and lost success response | The same token returns the original reference, including after restart in the same guest session. FR-010 |
+| Concurrent disjoint selections | Both can book. If an attempt encounters temporary contention, retry the unchanged confirmation and confirm it succeeds while its seats are still available and the screening is upcoming. Neither attempt gets a seat conflict from the other. FR-009 |
+| Concurrent submissions of one attempt | One reservation and one set of tickets. Both successful responses identify the original reference. Retry with the same token if temporary contention delays a response. FR-008, FR-010 |
+| Lost success response | Discard the successful response, restart using the same instance, advance the test clock past the screening start, and retry from the original guest session. Expect the original reference and no extra tickets. FR-008, FR-010 |
+| Retry versus new attempt | A temporary failure permits retry with the original token. Changing the screening or seat set requires a new review and token. Another guest session cannot reuse the original token. FR-007, FR-009, FR-010 |
 
 ## Browser demonstration
 
@@ -53,7 +56,12 @@ IDs. The suite covers:
 3. At 360 and 1280 CSS pixels, verify the flow using only the keyboard. Check
    seat labels, seat states, a recoverable error and confirmation with a screen
    reader. (FR-011, SC-004)
-4. Observe ten first-time participants using fresh demo data or independent
+4. With JavaScript enabled, select and deselect seats and check that the live
+   count updates and is announced. With JavaScript disabled, choose seats and
+   proceed to review. Verify the exact count, return to change the selection,
+   and review again. In both modes, switching screenings clears the selection.
+   (FR-005, FR-007)
+5. Observe ten first-time participants using fresh demo data or independent
    available seat sets. Measure catalog-to-confirmation time and record whether
    each completed on the first attempt without help. Pass when at least nine
    participants each finish within three minutes. (SC-001)
