@@ -1,0 +1,59 @@
+# Quickstart — Local Demo and Verification
+
+These commands are the planned interfaces for the implementation. Run them
+from the repository root once the application and dependency lock are present.
+
+## Setup
+
+Use CPython 3.13 with the standard `sqlite3` module and system IANA time-zone data,
+a browser, and a writable local project directory. Dependency installation needs
+package access or a local wheel cache. The app, assets and tests run offline
+after setup.
+
+```bash
+python3.13 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+export CINEBOOK_INSTANCE_PATH="$PWD/instance"
+python -m flask --app cinebook seed-demo
+python -m flask --app cinebook run --host 127.0.0.1
+```
+
+Open `http://127.0.0.1:5000/`. The seed command preserves the existing instance.
+For a fresh set of upcoming screenings when fixtures expire, set
+`CINEBOOK_INSTANCE_PATH` to a new directory, seed it, and run the app with that
+same path. Keep the original directory to retain its reservations.
+
+## Automated checks
+
+Run `python -m unittest discover -s tests -v`. Use independent clients and SQLite
+connections for concurrent writes, with a barrier to start both attempts and a
+shared temporary database file. Every automated verification references its FR
+IDs. The suite covers:
+
+| Scenario | Expected outcome |
+| --- | --- |
+| Catalog, schedule, seat selection and review | Correct data, empty and sold-out states, selection changes, and matching review summary. FR-001–007 |
+| Successful booking and new app instance | Reference and tickets persist, and only seats at that screening become unavailable. FR-004, FR-008 |
+| Invalid selections and screening time boundary | Empty, repeated, foreign or stale seat IDs and screenings at or past their start fail without booking any seats. FR-009 |
+| Failure after some inserts | No reservation or tickets remain after rollback. A later valid retry succeeds. FR-009 |
+| 20 concurrent trials with distinct overlapping sets, such as A1/A2 and A2/A3 | Exactly one reservation and two tickets per trial. The shared seat has one owner, the losing guest sees fresh availability, and their exclusive seat stays free. FR-008, FR-009, SC-002 |
+| Replay and lost success response | The same token returns the original reference, including after restart in the same guest session. FR-010 |
+
+## Browser demonstration
+
+1. With external services unavailable, browse a sample movie, select a screening,
+   choose two seats, review and confirm. Record the booking reference and keep
+   the receipt URL. In another browser session, check the seats are booked.
+   (FR-001–008, FR-012, SC-003)
+2. Stop and restart the server using the same instance path. Reload the receipt
+   in the original guest session and open the screening in a fresh session.
+   Expect the same reference and tickets on the receipt and both seats booked
+   for that screening. (FR-008)
+3. At 360 and 1280 CSS pixels, verify the flow using only the keyboard. Check
+   seat labels, seat states, a recoverable error and confirmation with a screen
+   reader. (FR-011, SC-004)
+4. Observe ten first-time participants using fresh demo data or independent
+   available seat sets. Measure catalog-to-confirmation time and record whether
+   each completed on the first attempt without help. Pass when at least nine
+   participants each finish within three minutes. (SC-001)
