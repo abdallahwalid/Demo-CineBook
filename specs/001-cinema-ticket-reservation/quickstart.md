@@ -53,15 +53,19 @@ IDs. The suite covers:
    in the original guest session and open the screening in a fresh session.
    Expect the same reference and tickets on the receipt and both seats booked
    for that screening. (FR-008)
-3. At 360 and 1280 CSS pixels, verify the flow using only the keyboard. Check
+3. Stop the server and rerun `python -m flask --app cinebook seed-demo` with the
+   same `CINEBOOK_INSTANCE_PATH`. Restart the server and verify that the original
+   guest can reopen the receipt with the same reference and tickets and that a
+   fresh session still sees those seats as booked. (FR-008, FR-012)
+4. At 360 and 1280 CSS pixels, verify the flow using only the keyboard. Check
    seat labels, seat states, a recoverable error and confirmation with a screen
    reader. (FR-011, SC-004)
-4. With JavaScript enabled, select and deselect seats and check that the live
+5. With JavaScript enabled, select and deselect seats and check that the live
    count updates and is announced. With JavaScript disabled, choose seats and
    proceed to review. Verify the exact count, return to change the selection,
    and review again. In both modes, switching screenings clears the selection.
    (FR-005, FR-007)
-5. Observe ten first-time participants using fresh demo data or independent
+6. Observe ten first-time participants using fresh demo data or independent
    available seat sets. Measure catalog-to-confirmation time and record whether
    each completed on the first attempt without help. Pass when at least nine
    participants each finish within three minutes. (SC-001)
