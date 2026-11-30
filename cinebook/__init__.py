@@ -57,6 +57,20 @@ def create_app(config=None):
     def forms():
         return {"csrf_token": csrf_token}
 
+    @app.errorhandler(404)
+    @app.errorhandler(405)
+    @app.errorhandler(500)
+    def render_http_error(error):
+        response = error.get_response()
+        response.set_data(render_template(
+            "error.html",
+            heading=error.name,
+            message="Return to the movie catalog to find a film or start a new booking.",
+            back=url_for("web.catalog"),
+            back_label="Browse movies",
+        ))
+        return response
+
     from .demo import seed_demo
 
     from .routes import bp

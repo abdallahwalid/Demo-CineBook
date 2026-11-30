@@ -1,10 +1,19 @@
 {% extends "base.html" %}
+{% from "artwork.html" import artwork %}
 {% block title %}Reservation confirmed{% endblock %}
 {% block content %}
-<h1>Reservation confirmed</h1>
-<section class="panel summary">
-  <p>Booking reference <strong class="reference">{{ reference }}</strong></p>
-  {% include "summary.html" %}
-</section>
-<p><a href="/">Browse more movies</a></p>
+<div class="wrap page narrow confirmation">
+  <div class="success-icon" aria-hidden="true">✓</div>
+  <h1>Reservation confirmed</h1>
+  <p class="muted">Your seats are reserved. Keep this ticket for your booking details.</p>
+  <section class="panel ticket" aria-label="Cinema ticket">
+    {{ artwork(screening.title, 'summary-art') }}
+    <div class="card-body">{% include "summary.html" %}</div>
+    <div class="ticket-stub">
+      <p class="eyebrow">Booking reference</p>
+      <strong class="reference">{{ reference }}</strong>
+    </div>
+  </section>
+  <a class="button secondary" href="{{ url_for('web.catalog') }}">Browse more movies <span aria-hidden="true">→</span></a>
+</div>
 {% endblock %}

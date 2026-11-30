@@ -1,31 +1,60 @@
 {% extends "base.html" %}
+{% from "artwork.html" import artwork %}
 {% block title %}Choose seats{% endblock %}
 {% block head %}<script defer src="{{ url_for('static', filename='seats.js') }}"></script>{% endblock %}
 {% block content %}
-<a href="{{ url_for('web.movie_detail', movie_id=screening.movie_id) }}">← Other screenings</a>
-<h1>Choose seats</h1>
-<p>{{ screening.title }} · {{ showtime(screening.start_instant) }} · {{ screening.display_name }}</p>
-{% if message %}<p class="notice" role="alert">{{ message }}</p>{% endif %}
-{% if sold_out %}
-<p class="notice">Sold out. Choose another screening to continue.</p>
-{% else %}
-<form class="panel" method="post" action="/screenings/{{ screening.id }}/review" data-seat-form>
-  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
-  <fieldset>
-    <legend>Seats</legend>
-    <p class="screen-label">Screen</p>
-    <div class="seat-grid">
-      {% for seat in seats %}
-      {% set label = seat.row_label ~ seat.seat_number %}
-      {% if seat.booked %}
-      <span class="seat booked"><span class="sr-only">{{ label }} booked</span><span aria-hidden="true">{{ label }} ×</span></span>
-      {% else %}
-      <label class="seat"><input type="checkbox" name="seat_id" value="{{ seat.id }}" aria-label="{{ label }}"><span>{{ label }}</span></label>
-      {% endif %}
-      {% endfor %}
-    </div>
-  </fieldset>
-  <div class="actions"><button type="submit">Review seats</button><output data-seat-count role="status"></output></div>
-</form>
-{% endif %}
+<div class="wrap page">
+  <a class="back" href="{{ url_for('web.movie_detail', movie_id=screening.movie_id) }}">← Other screenings</a>
+  <h1>Choose seats</h1>
+  {% if message %}<p class="notice" role="alert">{{ message }}</p>{% endif %}
+  {% if sold_out %}
+  <p class="muted">{{ screening.title }} · {{ showtime(screening.start_instant) }} · {{ screening.display_name }}</p>
+  <p class="notice">Sold out. Choose another screening to continue.</p>
+  {% else %}
+  <form class="booking-layout" method="post" action="{{ url_for('web.review', screening_id=screening.id) }}" data-seat-form>
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <fieldset class="panel auditorium">
+      <legend class="sr-only">Seats</legend>
+      <p class="screen-label">Screen</p>
+      <div class="seat-map">
+        {% for row in seats|groupby('row_label', case_sensitive=true) %}
+        <div class="seat-row">
+          <span class="row-label" aria-hidden="true">{{ row.grouper }}</span>
+          <div class="seat-grid" style="--columns: {{ row.list|length }}">
+            {% for seat in row.list %}
+            {% set label = seat.row_label ~ seat.seat_number %}
+            {% if seat.booked %}
+            <span class="seat booked"><span class="sr-only">{{ label }} booked</span><span class="seat-face" aria-hidden="true">{{ label }} ×</span></span>
+            {% else %}
+            <label class="seat"><input type="checkbox" name="seat_id" value="{{ seat.id }}" aria-label="{{ label }}"><span class="seat-face" aria-hidden="true">{{ label }}</span></label>
+            {% endif %}
+            {% endfor %}
+          </div>
+          <span class="row-label" aria-hidden="true">{{ row.grouper }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      <ul class="seat-key" aria-label="Seat states">
+        <li><span class="key-swatch" aria-hidden="true"></span> Available</li>
+        <li><span class="key-swatch selected" aria-hidden="true">✓</span> Selected</li>
+        <li><span class="key-swatch booked" aria-hidden="true">×</span> Booked</li>
+      </ul>
+    </fieldset>
+    <section class="panel booking-summary">
+      {{ artwork(screening.title, 'summary-art') }}
+      <div class="card-body">
+        <p class="eyebrow">Your screening</p>
+        <h2>{{ screening.title }}</h2>
+        <p class="muted">{{ showtime(screening.start_instant) }}<br>{{ screening.display_name }}</p>
+        <div class="selection-summary">
+          <output data-seat-count role="status"></output>
+          <p class="muted selected-seats" data-seat-labels hidden></p>
+          <noscript><p class="muted">Your selection will appear on the review page.</p></noscript>
+        </div>
+        <button type="submit">Review seats <span aria-hidden="true">→</span></button>
+      </div>
+    </section>
+  </form>
+  {% endif %}
+</div>
 {% endblock %}

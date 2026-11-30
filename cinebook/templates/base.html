@@ -3,17 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100f0e">
   <title>{% block title %}Movies{% endblock %} · CineBook</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
   {% block head %}{% endblock %}
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="masthead">
     <div class="wrap masthead-inner">
-      <a class="brand" href="/">Cine<span>Book</span></a>
-      <nav aria-label="Main"><a href="/">Movies</a></nav>
+      <a class="brand" href="{{ url_for('web.catalog') }}"><span class="brand-mark" aria-hidden="true">▶</span>Cine<span>Book</span></a>
+      <nav aria-label="Main"><a href="{{ url_for('web.catalog') }}" {% if request.endpoint == 'web.catalog' %}aria-current="page"{% endif %}>Movies</a></nav>
     </div>
   </header>
-  <main class="wrap">{% block content %}{% endblock %}</main>
+  <main id="main" tabindex="-1">{% block content %}{% endblock %}</main>
+  <footer class="wrap footer"><span class="footer-brand">CineBook</span><a href="{{ url_for('web.catalog') }}">Browse movies</a></footer>
 </body>
 </html>

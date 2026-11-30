@@ -1,17 +1,41 @@
 {% extends "base.html" %}
+{% from "artwork.html" import artwork %}
 {% block content %}
-<h1>Now showing</h1>
 {% if movies %}
-<div class="cards">
-  {% for movie in movies %}
-  <article class="panel">
-    <h2>{{ movie.title }}</h2>
-    <p>{{ movie.synopsis }}</p>
-    <a href="{{ url_for('web.movie_detail', movie_id=movie.id) }}">Showtimes <span class="sr-only">for {{ movie.title }}</span> →</a>
-  </article>
-  {% endfor %}
-</div>
-{% else %}
-<p>No movies are currently listed.</p>
+{% set featured = movies|first %}
+<section class="hero" aria-labelledby="featured-title">
+  {{ artwork(featured.title, 'hero-art') }}
+  <div class="wrap hero-inner">
+    <p class="eyebrow"><span class="live-dot"></span> Featured film</p>
+    <h1 id="featured-title">{{ featured.title }}</h1>
+    <p class="hero-description">{{ featured.synopsis }}</p>
+    <div class="actions">
+      <a class="button" href="{{ url_for('web.movie_detail', movie_id=featured.id) }}">Book tickets <span aria-hidden="true">→</span></a>
+      <a class="button secondary" href="#now-showing">Explore movies</a>
+    </div>
+  </div>
+</section>
 {% endif %}
+<section id="now-showing" class="wrap catalog">
+  <div class="section-heading">
+    {% if movies %}<h2>Now showing</h2>{% else %}<h1>Now showing</h1>{% endif %}
+    {% if movies %}<span class="film-count">{{ movies|length }} {{ 'film' if movies|length == 1 else 'films' }}</span>{% endif %}
+  </div>
+  {% if movies %}
+  <div class="cards">
+    {% for movie in movies %}
+    <article class="panel movie-card">
+      {{ artwork(movie.title) }}
+      <div class="card-body">
+        <h3>{{ movie.title }}</h3>
+        <p>{{ movie.synopsis }}</p>
+        <a class="button secondary card-action" href="{{ url_for('web.movie_detail', movie_id=movie.id) }}">Showtimes <span class="sr-only">for {{ movie.title }}</span><span aria-hidden="true">↗</span></a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="notice">No movies are currently listed.</p>
+  {% endif %}
+</section>
 {% endblock %}

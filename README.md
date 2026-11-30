@@ -129,3 +129,7 @@ Les tâches T024 et T026–T028 restent ouvertes : l'accessibilité complète (n
 - Port 5000 occupé : arrêter l'autre serveur ou lancer `python -m flask --app cinebook run --host 127.0.0.1 --port 5001` et ouvrir `http://127.0.0.1:5001/`.
 - Erreur de fuseau `Europe/Paris` : installer les données IANA du système. Vérifier les droits d'écriture du répertoire d'instance en cas d'erreur SQLite ou de clé.
 - Reçu inaccessible : utiliser le navigateur et la session ayant confirmé, avec la même instance ; une session privée distincte ne peut pas consulter ce reçu.
+
+## Raffinement visuel après l’expérience
+
+La refonte de l’interface est documentée séparément dans [Visual refinement](VISUAL_REFINEMENT.md).

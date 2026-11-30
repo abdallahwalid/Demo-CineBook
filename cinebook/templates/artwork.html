@@ -1,0 +1,9 @@
+{% macro artwork(title, variant='poster') -%}
+  {% set slug = {'The Quiet Orbit': 'quiet-orbit', 'After the Rain': 'after-the-rain', 'Midnight Matinee': 'midnight-matinee'}.get(title) %}
+  <div class="artwork {{ variant }}" aria-hidden="true">
+    {% if slug %}
+    {% set image = 'quiet-orbit-wide' if variant == 'hero-art' and slug == 'quiet-orbit' else slug %}
+    <img src="{{ url_for('static', filename='art/' ~ image ~ '.webp') }}" alt="" {% if variant == 'poster' %}loading="lazy"{% endif %}>
+    {% endif %}
+  </div>
+{%- endmacro %}

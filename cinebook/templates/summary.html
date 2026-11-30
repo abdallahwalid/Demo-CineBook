@@ -1,5 +1,9 @@
-<p><strong>{{ screening.title }}</strong><br>{{ showtime(screening.start_instant) }} · {{ screening.display_name }}</p>
-<p>{{ seats|length }} {{ "ticket" if seats|length == 1 else "tickets" }}</p>
-<ul class="seat-summary" aria-label="Seats">
-  {% for seat in seats %}<li>{{ seat.row_label }}{{ seat.seat_number }}</li>{% endfor %}
-</ul>
+<h2>{{ screening.title }}</h2>
+<dl class="ticket-details">
+  <div><dt>Showtime</dt><dd>{{ showtime(screening.start_instant) }}</dd></div>
+  <div><dt>Auditorium</dt><dd>{{ screening.display_name }}</dd></div>
+  <div><dt>Tickets</dt><dd>{{ seats|length }} {{ "ticket" if seats|length == 1 else "tickets" }}</dd></div>
+  <div><dt>Seats</dt><dd><ul class="seat-summary" aria-label="Seats">
+    {% for seat in seats %}<li>{{ seat.row_label }}{{ seat.seat_number }}</li>{% endfor %}
+  </ul></dd></div>
+</dl>
